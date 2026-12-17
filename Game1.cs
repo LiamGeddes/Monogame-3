@@ -5,17 +5,29 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Monogame_3
 {
+    enum Screen
+    {
+        Intro,
+        TribbleYard,
+        EndGame
+    }
+
+   
+
     public class Game1 : Game
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
 
+        MouseState mouseState;
         Rectangle window;
 
         Texture2D tribbleGreyTexture;
         Texture2D tribbleCreamTexture;
         Texture2D tribbleOrangeTexture;
         Texture2D tribbleBrownTexture;
+        Texture2D tribbleIntroTexture;
+        
 
         
         Vector2 tribbleGreySpeed;
@@ -31,6 +43,13 @@ namespace Monogame_3
 
         SoundEffect tribbleCoo;
 
+        SpriteFont spriteFont;
+
+        KeyboardState keyboardState;
+
+        
+
+        Screen screen;
 
 
         public Game1()
@@ -47,6 +66,9 @@ namespace Monogame_3
             _graphics.PreferredBackBufferWidth = window.Width;
             _graphics.PreferredBackBufferHeight = window.Height;
             _graphics.ApplyChanges();
+
+            screen = Screen.Intro;
+
 
             tribbleGreySpeed = new Vector2(2, 2);
 
@@ -79,81 +101,115 @@ namespace Monogame_3
             tribbleCreamTexture = Content.Load<Texture2D>("tribbleCream");
             tribbleOrangeTexture = Content.Load<Texture2D>("tribbleOrange");
             tribbleBrownTexture = Content.Load<Texture2D>("tribbleBrown");
+            tribbleIntroTexture = Content.Load<Texture2D>("tribble_intro");
+            spriteFont = Content.Load<SpriteFont>("spriteFont");
         }
 
         protected override void Update(GameTime gameTime)
         {
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
-                Exit();
+
+            mouseState = Mouse.GetState();
+            keyboardState = Keyboard.GetState();
+
+           
 
             // TODO: Add your update logic here
-            tribbleGreyRect.X += (int)tribbleGreySpeed.X;
 
-            if (tribbleGreyRect.Right > window.Width || tribbleGreyRect.Left < 0)
+            
+
+            if (screen == Screen.Intro)
             {
-                tribbleGreySpeed.X *= -1;
-                tribbleCoo.Play();
+               if (mouseState.LeftButton == ButtonState.Pressed)
+                    {
+                        screen = Screen.TribbleYard;
+                    }
             }
-            tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
-
-            if(tribbleGreyRect.Bottom > window.Height || tribbleGreyRect.Top < 0)
+            else if (screen == Screen.TribbleYard)
             {
-                tribbleGreySpeed.Y *= -1;
-                tribbleCoo.Play();
+                if (keyboardState.IsKeyDown(Keys.Escape))
+                {
+                    screen = Screen.EndGame;
+                   
+                }
+                tribbleGreyRect.X += (int)tribbleGreySpeed.X;
+                if (tribbleGreyRect.Right > window.Width || tribbleGreyRect.Left < 0)
+                {
+                    tribbleGreySpeed.X *= -1;
+                    tribbleCoo.Play();
+                }
+                tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
+
+                if (tribbleGreyRect.Bottom > window.Height || tribbleGreyRect.Top < 0)
+                {
+                    tribbleGreySpeed.Y *= -1;
+                    tribbleCoo.Play();
+                }
+
+                tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
+
+                if (tribbleCreamRect.Right > window.Width || tribbleCreamRect.Left < 0)
+                {
+                    tribbleCreamSpeed.X *= -1;
+                    tribbleCoo.Play();
+                }
+
+
+                tribbleOrangeRect.Y += (int)tribbleOrangeSpeed.Y;
+
+                if (tribbleOrangeRect.Bottom > window.Height || tribbleOrangeRect.Top < 0)
+                {
+                    tribbleOrangeSpeed.Y *= -1;
+                    tribbleCoo.Play();
+                }
+
+
+                tribbleBrownRect.X += (int)tribbleBrownSpeed.X;
+                tribbleBrownRect.Y += (int)tribbleBrownSpeed.Y;
+
+                if (tribbleBrownRect.Right > window.Width || tribbleBrownRect.Left < 0)
+                {
+                    tribbleBrownSpeed.X *= -1;
+                    tribbleCoo.Play();
+                }
+
+                if (tribbleBrownRect.Bottom > window.Height || tribbleBrownRect.Top < 0)
+                {
+                    tribbleBrownSpeed.Y *= -1;
+                    tribbleCoo.Play();
+                }
             }
-
-            tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
-
-            if(tribbleCreamRect.Right > window.Width || tribbleCreamRect.Left < 0)
-            {
-                tribbleCreamSpeed.X *= -1;
-                tribbleCoo.Play();
-            }
-
-
-            tribbleOrangeRect.Y += (int)tribbleOrangeSpeed.Y;
-
-            if (tribbleOrangeRect.Bottom > window.Height || tribbleOrangeRect.Top < 0)
-            {
-                tribbleOrangeSpeed.Y *= -1;
-                tribbleCoo.Play();
-            }
-
-
-            tribbleBrownRect.X += (int)tribbleBrownSpeed.X;
-            tribbleBrownRect.Y += (int)tribbleBrownSpeed.Y;
-
-            if (tribbleBrownRect.Right > window.Width || tribbleBrownRect.Left < 0)
-            {
-                tribbleBrownSpeed.X *= -1;
-                tribbleCoo.Play();
-            }
-
-            if (tribbleBrownRect.Bottom > window.Height || tribbleBrownRect.Top < 0)
-            {
-                tribbleBrownSpeed.Y *= -1;
-                tribbleCoo.Play();
-            }
-
-            base.Update(gameTime);
+                base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.CornflowerBlue);
 
-            // TODO: Add your drawing code here
+            
             _spriteBatch.Begin();
 
-            _spriteBatch.Draw(tribbleGreyTexture, tribbleGreyRect, Color.White);
+            if (screen == Screen.Intro)
+            {
+                _spriteBatch.Draw(tribbleIntroTexture, new Rectangle(0, 0, window.Width, window.Height), Color.White);
+                string message = "Click anywhere to start!";
+                Vector2 textSize = spriteFont.MeasureString(message);
 
-            _spriteBatch.Draw(tribbleCreamTexture, tribbleCreamRect, Color.White);
+                _spriteBatch.DrawString(spriteFont, message, new Vector2((window.Width - textSize.X) / 2, (window.Height - textSize.Y) / 2), Color.White);
+            }
+            else if (screen == Screen.TribbleYard)
+            {
+                _spriteBatch.Draw(tribbleGreyTexture, tribbleGreyRect, Color.White);
 
-            _spriteBatch.Draw(tribbleOrangeTexture, tribbleOrangeRect, Color.White);
+                _spriteBatch.Draw(tribbleCreamTexture, tribbleCreamRect, Color.White);
 
-            _spriteBatch.Draw(tribbleBrownTexture, tribbleBrownRect, Color.White);
+                _spriteBatch.Draw(tribbleOrangeTexture, tribbleOrangeRect, Color.White);
 
-            
+                _spriteBatch.Draw(tribbleBrownTexture, tribbleBrownRect, Color.White);
+            }
+            else if (screen == Screen.EndGame)
+            {
+                _spriteBatch.DrawString(spriteFont, "Thanks for playing!", new Vector2(200,250), Color.White);
+            }
 
 
 
